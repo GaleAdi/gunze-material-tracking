@@ -45,7 +45,8 @@ export async function GET(request: NextRequest) {
             is_undone: false,
           },
         },
-        status_terakhir: { notIn: [...BLOCKED_STATUSES, null] },
+        status_terakhir: { notIn: [...BLOCKED_STATUSES] },
+        NOT: { status_terakhir: null },
       },
       include: {
         trackingHistory: {

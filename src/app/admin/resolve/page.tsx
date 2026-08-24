@@ -49,7 +49,7 @@ export default function ResolvePage() {
       );
       // Fetch full detail for each
       const detailed = await Promise.all(
-        blocked.map(async (m: { id: string }) => {
+        blocked.map(async (m: { id: string; barcode: string }) => {
           const r = await fetch(`/api/tracking/${encodeURIComponent(m.barcode ?? "")}`);
           const j = await r.json();
           return j.data ?? m;

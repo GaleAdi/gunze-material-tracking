@@ -10,6 +10,11 @@ interface TrackingEntry {
   status: string;
   catatan: string | null;
   timestamp: string;
+  is_warning: boolean;
+  warning_message: string | null;
+  is_undone: boolean;
+  undone_by: string | null;
+  undone_at: string | null;
 }
 
 interface MaterialData {
