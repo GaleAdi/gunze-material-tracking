@@ -25,6 +25,7 @@ export async function GET(request: NextRequest) {
 
   const where: Record<string, unknown> = {
     timestamp: { gte: fromDate, lte: toDate },
+    is_undone: false,
   };
   if (divisi) where.divisi = divisi;
   if (status) where.status = status;
@@ -35,21 +36,28 @@ export async function GET(request: NextRequest) {
     include: { material: { select: { barcode: true, nama_material: true } } },
   });
 
-  const rows = entries.map((e) => [
-    e.material.barcode,
-    e.material.nama_material,
-    e.divisi,
-    e.status,
-    (e.catatan ?? "").replace(/"/g, '""'),
-    new Date(e.timestamp).toISOString(),
-    e.is_warning ? "YES" : "NO",
-    e.is_undone ? "YES" : "NO",
-    e.undone_at ? new Date(e.undone_at).toISOString() : "",
-    e.undone_by ?? "",
-  ]);
+  const rows = entries.map((e) => {
+    // Extract resolved_from from catatan for RESOLVED entries
+    const catatanStr = e.catatan ?? "";
+    const resolvedFromMatch = catatanStr.match(/Resolved dari (\S+)/);
+    const resolvedFrom = resolvedFromMatch ? resolvedFromMatch[1] : "";
+
+    const escape = (v: string) => (v ?? "").replace(/"/g, '""');
+
+    return [
+      e.material.barcode,
+      escape(e.material.nama_material),
+      e.divisi,
+      e.status,
+      escape(catatanStr),
+      new Date(e.timestamp).toISOString(),
+      e.is_warning ? "YES" : "NO",
+      resolvedFrom,
+    ];
+  });
 
   const csv = [
-    "barcode,nama_material,divisi,status,catatan,timestamp,is_warning,is_undone,undone_at,undone_by",
+    "barcode,nama_material,divisi,status,catatan,timestamp,is_warning,resolved_from",
     ...rows.map((r) => r.map((v) => `"${v}"`).join(",")),
   ].join("\n");
 

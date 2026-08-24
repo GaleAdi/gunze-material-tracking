@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { getIronSession } from "iron-session";
 import { prisma } from "@/lib/prisma";
 import { sessionOptions, SessionData } from "@/lib/session";
-import { BLOCKED_STATUSES, getNextDivisi, isBlockedStatus } from "@/lib/tracking";
+import { BLOCKED_STATUSES, DIVISI_ORDER, getNextDivisi, isBlockedStatus } from "@/lib/tracking";
 
 export async function POST(request: NextRequest) {
   try {
@@ -27,6 +27,10 @@ export async function POST(request: NextRequest) {
 
     if (mode === "MANUAL" && !target_divisi) {
       return NextResponse.json({ error: "target_divisi wajib diisi untuk mode MANUAL." }, { status: 400 });
+    }
+
+    if (mode === "MANUAL" && target_divisi && !DIVISI_ORDER.includes(target_divisi as typeof DIVISI_ORDER[number])) {
+      return NextResponse.json({ error: `target_divisi tidak valid. Nilai yang diizinkan: ${DIVISI_ORDER.join(", ")}.` }, { status: 400 });
     }
 
     // Fetch material

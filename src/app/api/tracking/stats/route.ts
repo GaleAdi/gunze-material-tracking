@@ -8,10 +8,11 @@ const BOTTLENECK_THRESHOLD_MS = 3 * 24 * 60 * 60 * 1000; // 3 days
 export async function GET(request: NextRequest) {
   const { searchParams } = new URL(request.url);
   const days = parseInt(searchParams.get("days") ?? String(DEFAULT_DAYS), 10);
+  const clamped = Math.min(Math.max(days, 1), 365);
 
   try {
     const since = new Date();
-    since.setDate(since.getDate() - days);
+    since.setDate(since.getDate() - clamped);
 
     // 1. Overview counts
     const [totalMaterials, statusCounts, divisiCounts] = await Promise.all([
@@ -83,7 +84,7 @@ export async function GET(request: NextRequest) {
     });
 
     const trend: Record<string, Record<string, number>> = {};
-    for (let i = 0; i < days; i++) {
+    for (let i = 0; i < clamped; i++) {
       const d = new Date();
       d.setDate(d.getDate() - i);
       const key = d.toISOString().split("T")[0];

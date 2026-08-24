@@ -34,6 +34,8 @@ export default function ResolvePage() {
   const [loading, setLoading] = useState(true);
   const [resolving, setResolving] = useState<string | null>(null);
   const [filterStatus, setFilterStatus] = useState<string>("ALL");
+  const [manualTarget, setManualTarget] = useState<string>("");
+  const [showManual, setShowManual] = useState<string | null>(null); // material id with manual dropdown open
 
   async function fetchBlocked() {
     setLoading(true);
@@ -65,14 +67,21 @@ export default function ResolvePage() {
 
   useEffect(() => { fetchBlocked(); }, []);
 
-  async function handleResolve(materialId: string, barcode: string) {
-    if (!confirm("Resolve material ini?")) return;
+  async function handleResolve(materialId: string, _barcode: string, mode: "NORMAL" | "MANUAL", targetDivisi?: string) {
+    if (mode === "MANUAL" && !targetDivisi) return;
+    if (mode === "NORMAL" && !confirm("Resolve material ini secara NORMAL (ikut alur divisi berikutnya)?")) return;
     setResolving(materialId);
+    setShowManual(null);
+    setManualTarget("");
     try {
       const res = await fetch("/api/tracking/resolve", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ material_id: materialId, mode: "NORMAL" }),
+        body: JSON.stringify(
+          mode === "MANUAL"
+            ? { material_id: materialId, mode: "MANUAL", target_divisi: targetDivisi }
+            : { material_id: materialId, mode: "NORMAL" }
+        ),
       });
       if (res.ok) {
         setMaterials((prev) => prev.filter((m) => m.id !== materialId));
@@ -140,20 +149,66 @@ export default function ResolvePage() {
                       <p className="font-bold text-gray-800">{m.nama_material}</p>
                       <p className="text-xs font-mono text-gray-500">{m.barcode}</p>
                     </div>
-                    <button
-                      onClick={() => handleResolve(m.id, m.barcode)}
-                      disabled={resolving === m.id}
-                      className="btn-primary py-2 px-4 text-sm flex items-center gap-2 disabled:opacity-50"
-                    >
-                      {resolving === m.id ? (
-                        <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                    <div className="flex flex-col items-end gap-2">
+                      {/* Normal resolve button */}
+                      <button
+                        onClick={() => handleResolve(m.id, m.barcode, "NORMAL")}
+                        disabled={resolving === m.id}
+                        className="btn-primary py-2 px-4 text-sm flex items-center gap-2 disabled:opacity-50"
+                        title="Resolve mengikuti alur divisi normal berikutnya"
+                      >
+                        {resolving === m.id ? (
+                          <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                        ) : (
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="w-4 h-4">
+                            <polyline points="20 6 9 17 4 12" />
+                          </svg>
+                        )}
+                        Resolve Normal
+                      </button>
+
+                      {/* Manual resolve toggle */}
+                      {showManual === m.id ? (
+                        <div className="flex items-center gap-1">
+                          <select
+                            value={manualTarget}
+                            onChange={(e) => setManualTarget(e.target.value)}
+                            className="border border-gray-300 rounded px-2 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#1a3a5c]/40"
+                          >
+                            <option value="">Pilih divisi…</option>
+                            {DIVISI_ORDER.map((d) => (
+                              <option key={d} value={d}>{DIVISI_LABELS[d] ?? d}</option>
+                            ))}
+                          </select>
+                          <button
+                            onClick={() => handleResolve(m.id, m.barcode, "MANUAL", manualTarget)}
+                            disabled={!manualTarget || resolving === m.id}
+                            className="bg-[#0a5c8a] hover:bg-[#084a72] text-white text-xs font-bold px-3 py-1.5 rounded disabled:opacity-40 transition-colors"
+                            title="Resolve langsung ke divisi yang dipilih"
+                          >
+                            Go
+                          </button>
+                          <button
+                            onClick={() => { setShowManual(null); setManualTarget(""); }}
+                            className="text-gray-400 hover:text-gray-600 px-1 text-xs"
+                          >
+                            ✕
+                          </button>
+                        </div>
                       ) : (
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="w-4 h-4">
-                          <polyline points="20 6 9 17 4 12" />
-                        </svg>
+                        <button
+                          onClick={() => setShowManual(m.id)}
+                          disabled={resolving === m.id}
+                          className="bg-[#0a5c8a] hover:bg-[#084a72] text-white text-xs font-bold py-1.5 px-3 rounded flex items-center gap-1 disabled:opacity-50 transition-colors"
+                          title="Resolve langsung ke divisi tertentu (bypass alur normal)"
+                        >
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="w-3.5 h-3.5">
+                            <circle cx="12" cy="12" r="10" /><line x1="12" y1="8" x2="12" y2="12" /><line x1="12" y1="16" x2="12.01" y2="16" />
+                          </svg>
+                          Resolve Manual
+                        </button>
                       )}
-                      Resolve
-                    </button>
+                    </div>
                   </div>
                 </div>
 

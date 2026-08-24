@@ -43,28 +43,24 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Permission check: if not admin, must be own entry within 5 minutes from same terminal
     if (!isAdmin) {
-      const entryAge = Date.now() - new Date(entryToUndo.timestamp).getTime();
-      const isOwnEntry = true; // For now, operator terminal check simplified
-      const isWithinWindow = entryAge < UNDO_WINDOW_MS;
+      return NextResponse.json(
+        { error: "Unauthorized — hubungi admin untuk undo." },
+        { status: 403 }
+      );
+    }
 
-      if (!isWithinWindow) {
-        return NextResponse.json(
-          {
-            error: "Waktu undo sudah habis (5 menit). Hubungi admin untuk undo manual.",
-            requires_admin: true,
-          },
-          { status: 403 }
-        );
-      }
+    const entryAge = Date.now() - new Date(entryToUndo.timestamp).getTime();
+    const isWithinWindow = entryAge < UNDO_WINDOW_MS;
 
-      if (!isOwnEntry) {
-        return NextResponse.json(
-          { error: "Anda hanya bisa undo scan Anda sendiri.", requires_admin: true },
-          { status: 403 }
-        );
-      }
+    if (!isWithinWindow) {
+      return NextResponse.json(
+        {
+          error: "Waktu undo sudah habis (5 menit). Hubungi admin untuk undo manual.",
+          requires_admin: true,
+        },
+        { status: 403 }
+      );
     }
 
     // Find the previous entry for this material
