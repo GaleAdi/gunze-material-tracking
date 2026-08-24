@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { getIronSession } from "iron-session";
 import { prisma } from "@/lib/prisma";
 import { sessionOptions, SessionData } from "@/lib/session";
-import { BLOCKED_STATUSES, DIVISI_ORDER, getNextDivisi, isBlockedStatus } from "@/lib/tracking";
+import { DIVISI_ORDER, getNextDivisi, isBlockedStatus } from "@/lib/tracking";
 
 export async function POST(request: NextRequest) {
   try {

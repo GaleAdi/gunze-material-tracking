@@ -8,7 +8,7 @@ const UNDO_WINDOW_MS = 5 * 60 * 1000; // 5 minutes
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
-    const { tracking_entry_id, operator_terminal } = body;
+    const { tracking_entry_id } = body;
 
     if (!tracking_entry_id) {
       return NextResponse.json(

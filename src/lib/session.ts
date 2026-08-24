@@ -1,7 +1,12 @@
 import { SessionOptions } from "iron-session";
 
+const secret = process.env.SESSION_SECRET;
+if (!secret) {
+  throw new Error("SESSION_SECRET environment variable is required");
+}
+
 export const sessionOptions: SessionOptions = {
-  password: process.env.SESSION_SECRET ?? "complex_password_at_least_32_characters_long_123456",
+  password: secret,
   cookieName: "gunze_session",
   cookieOptions: {
     httpOnly: true,

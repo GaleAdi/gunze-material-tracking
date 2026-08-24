@@ -40,12 +40,6 @@ export default function ResolvePage() {
   async function fetchBlocked() {
     setLoading(true);
     try {
-      // Fetch all materials, filter client-side
-      const res = await fetch("/api/tracking/stats?days=365");
-      const json = await res.json();
-      if (!res.ok) return;
-
-      // Get blocked materials from full data
       const allRes = await fetch("/api/material");
       const allJson = await allRes.json();
       if (!allRes.ok) return;
