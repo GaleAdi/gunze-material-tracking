@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useCallback } from "react";
+import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from "recharts";
 import Link from "next/link";
 
 interface Stats {
@@ -164,28 +165,18 @@ export default function TrackingDashboardPage() {
               </div>
               {/* Simple text-based trend table */}
               <div className="card p-4 overflow-x-auto">
-                <table className="w-full text-xs">
-                  <thead>
-                    <tr className="text-gray-500 border-b">
-                      <th className="text-left pb-2">Tanggal</th>
-                      <th className="text-right pb-2">Total</th>
-                      {["TWISTING","DYEING","WINDING","INSPEKSI","GUDANG"].map((d) => (
-                        <th key={d} className="text-right pb-2 hidden md:table-cell">{DIVISI_LABELS[d]}</th>
-                      ))}
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {stats.trend.slice(-14).reverse().map((row) => (
-                      <tr key={row.date} className="border-b border-gray-100">
-                        <td className="py-2 font-medium">{String(row.date)}</td>
-                        <td className="py-2 text-right font-bold">{Number(row.total)}</td>
-                        {["TWISTING","DYEING","WINDING","INSPEKSI","GUDANG"].map((d) => (
-                          <td key={d} className="py-2 text-right text-gray-500 hidden md:table-cell">{Number(row[d] ?? 0)}</td>
-                        ))}
-                      </tr>
+                <ResponsiveContainer width="100%" height={200}>
+                  <BarChart data={stats.trend.slice(-14).reverse()}>
+                    <CartesianGrid strokeDasharray="3 3" />
+                    <XAxis dataKey="date" tick={{ fontSize: 10 }} />
+                    <YAxis tick={{ fontSize: 10 }} />
+                    <Tooltip />
+                    <Legend wrapperStyle={{ fontSize: 10 }} />
+                    {["TWISTING","DYEING","WINDING","INSPEKSI","GUDANG"].map((d) => (
+                      <Bar key={d} dataKey={d} stackId="a" fill={`hsl(215, ${60 + ["TWISTING","DYEING","WINDING","INSPEKSI","GUDANG"].indexOf(d) * 15}%, 35%)`} />
                     ))}
-                  </tbody>
-                </table>
+                  </BarChart>
+                </ResponsiveContainer>
               </div>
             </section>
 
