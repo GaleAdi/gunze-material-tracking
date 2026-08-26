@@ -21,8 +21,14 @@ export interface SessionData {
   username?: string;
 }
 
+export interface ScanSessionData {
+  isLoggedIn: boolean;
+  divisi: string;
+}
+
 declare module "iron-session" {
   interface IronSessionData {
     admin: SessionData;
+    scan: ScanSessionData;
   }
 }
