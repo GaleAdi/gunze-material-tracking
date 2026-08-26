@@ -207,8 +207,7 @@ export default function ScanPage() {
 
   function handleSubmit(e: FormEvent) {
     e.preventDefault();
-    const trimmed = barcode.trim();
-    if (!trimmed) return;
+    if (!barcode.trim()) return;
     setShowModal(true);
   }
 
@@ -400,14 +399,12 @@ export default function ScanPage() {
                 className="w-full border-2 border-[#e2e5ea] rounded-lg px-3 py-2.5 text-sm text-[#1f2937] placeholder:text-gray-400
                   focus:outline-none focus:border-[#1a3a5c] focus:ring-2 focus:ring-[#1a3a5c]/20 resize-none transition-colors"
               />
-              {catatan === "" && (
-                <button
-                  onClick={() => setCatatanExpanded(false)}
-                  className="text-xs text-gray-400 hover:text-gray-600 mt-1 transition-colors"
-                >
-                  Tutup
-                </button>
-              )}
+              <button
+                onClick={() => setCatatanExpanded(false)}
+                className="text-xs text-gray-400 hover:text-gray-600 mt-1 transition-colors"
+              >
+                Tutup
+              </button>
             </div>
           )}
 
