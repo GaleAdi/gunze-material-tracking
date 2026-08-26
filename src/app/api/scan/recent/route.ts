@@ -1,7 +1,18 @@
 import { NextRequest, NextResponse } from "next/server";
+import { getIronSession } from "iron-session";
 import { prisma } from "@/lib/prisma";
+import { scanSessionOptions, ScanSessionData } from "@/lib/scan-session";
 
 export async function GET(request: NextRequest) {
+  const response = NextResponse.next({ request });
+  const session = await getIronSession<{ scan: ScanSessionData }>(request, response, scanSessionOptions);
+  if (!session.scan?.isLoggedIn) {
+    return NextResponse.json(
+      { error: "Unauthorized. Silakan login terlebih dahulu." },
+      { status: 401 }
+    );
+  }
+
   const { searchParams } = new URL(request.url);
   const divisi = searchParams.get("divisi");
 

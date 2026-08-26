@@ -10,6 +10,11 @@ interface TrackingEntry {
   status: string;
   catatan: string | null;
   timestamp: string;
+  is_warning: boolean;
+  warning_message: string | null;
+  is_undone: boolean;
+  undone_by: string | null;
+  undone_at: string | null;
 }
 
 interface MaterialData {
@@ -77,6 +82,10 @@ function getStatusColor(status: string): string {
     case "MASUK": return "bg-blue-100 text-blue-700";
     case "KELUAR": return "bg-amber-100 text-amber-700";
     case "SELESAI": return "bg-emerald-100 text-emerald-700";
+    case "REJECT": return "bg-red-100 text-red-700";
+    case "RETURN": return "bg-orange-100 text-orange-700";
+    case "HOLD": return "bg-yellow-100 text-yellow-700";
+    case "UNDONE": return "bg-gray-100 text-gray-500";
     default: return "bg-gray-100 text-gray-700";
   }
 }
@@ -303,10 +312,18 @@ function InitialState() {
 
 function SummaryCard({ material }: { material: MaterialData }) {
   const isComplete = material.status_terakhir === "SELESAI";
+  const isBlocked = ["REJECT", "RETURN", "HOLD"].includes(material.status_terakhir ?? "");
+
+  const headerBg = isBlocked
+    ? material.status_terakhir === "REJECT" ? "bg-red-600"
+      : material.status_terakhir === "RETURN" ? "bg-orange-600"
+      : "bg-yellow-500"
+    : isComplete ? "bg-emerald-500"
+    : "bg-[#1a3a5c]";
 
   return (
     <div className="card overflow-hidden mb-6">
-      <div className={`px-6 py-4 ${isComplete ? "bg-emerald-500" : "bg-[#1a3a5c]"}`}>
+      <div className={`px-6 py-4 ${headerBg}`}>
         <div className="flex items-center gap-2">
           <svg viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2" className="w-5 h-5">
             <path d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
@@ -316,14 +333,9 @@ function SummaryCard({ material }: { material: MaterialData }) {
             <p className="text-white/60 text-xs font-mono">{material.barcode}</p>
           </div>
           <div className="ml-auto">
-            <span
-              className={`text-xs font-bold px-3 py-1 rounded-full ${
-                isComplete
-                  ? "bg-white/20 text-white"
-                  : "bg-white/20 text-white"
-              }`}
-            >
-              {isComplete ? "✓ SELESAI" : "● DALAM PROSES"}
+            <span className={`text-xs font-bold px-3 py-1 rounded-full bg-white/20 text-white`}>
+              {isBlocked ? "⚠ " : isComplete ? "✓ " : "● "}
+              {material.status_terakhir ?? "—"}
             </span>
           </div>
         </div>
@@ -506,17 +518,28 @@ function TimelineView({
                   {divisiEntries.length > 0 ? (
                     <div className="space-y-1.5">
                       {divisiEntries.map((entry) => (
-                        <div key={entry.id} className="flex flex-wrap items-center gap-x-3 gap-y-0.5">
-                          <span className={`text-[10px] font-semibold px-1.5 py-0.5 rounded ${getStatusColor(entry.status)}`}>
-                            {getStatusLabel(entry.status)}
-                          </span>
-                          <span className="text-xs text-gray-400">
-                            {formatDate(entry.timestamp)}
-                          </span>
-                          {entry.catatan && (
-                            <span className="text-xs text-gray-500 italic w-full">
-                              {entry.catatan}
+                        <div
+                          key={entry.id}
+                          className={`flex flex-wrap items-center gap-x-3 gap-y-0.5 ${entry.is_undone ? "opacity-50" : ""}`}
+                        >
+                          {entry.is_warning && (
+                            <span title={entry.warning_message ?? ""} className="text-yellow-500">
+                              <svg viewBox="0 0 24 24" fill="currentColor" className="w-3 h-3">
+                                <path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" />
+                              </svg>
                             </span>
+                          )}
+                          <span className={`text-[10px] font-semibold px-1.5 py-0.5 rounded ${getStatusColor(entry.is_undone ? "UNDONE" : entry.status)} ${entry.is_undone ? "line-through" : ""}`}>
+                            {entry.is_undone ? "UNDONE" : getStatusLabel(entry.status)}
+                          </span>
+                          <span className="text-xs text-gray-400">{formatDate(entry.timestamp)}</span>
+                          {entry.is_undone && entry.undone_by && (
+                            <span className="text-[10px] text-gray-400 italic">
+                              di-undo oleh {entry.undone_by}
+                            </span>
+                          )}
+                          {entry.catatan && (
+                            <span className="text-xs text-gray-500 italic w-full">{entry.catatan}</span>
                           )}
                         </div>
                       ))}

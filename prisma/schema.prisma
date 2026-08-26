@@ -23,13 +23,18 @@ model Material {
 }
 
 model TrackingHistory {
-  id         String   @id @default(cuid())
-  material_id String
-  material   Material @relation(fields: [material_id], references: [id], onDelete: Cascade)
-  divisi     String   // TWISTING | DYEING | WINDING | INSPEKSI | GUDANG
-  status     String   // MASUK | KELUAR | SELESAI
-  catatan    String?
-  timestamp  DateTime @default(now())
+  id              String    @id @default(cuid())
+  material_id     String
+  material        Material  @relation(fields: [material_id], references: [id], onDelete: Cascade)
+  divisi          String    // TWISTING | DYEING | WINDING | INSPEKSI | GUDANG
+  status          String    // MASUK | KELUAR | SELESAI
+  catatan         String?
+  timestamp       DateTime  @default(now())
+  is_warning      Boolean   @default(false)
+  warning_message String?
+  is_undone       Boolean   @default(false)
+  undone_by       String?
+  undone_at       DateTime?
 }
 
 model Product {

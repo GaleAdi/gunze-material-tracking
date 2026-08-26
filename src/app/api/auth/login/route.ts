@@ -1,6 +1,5 @@
 import { NextRequest } from "next/server";
 import { getIronSession } from "iron-session";
-import bcrypt from "bcryptjs";
 import { prisma } from "@/lib/prisma";
 import { sessionOptions, SessionData } from "@/lib/session";
 
@@ -25,6 +24,7 @@ export async function POST(request: NextRequest) {
       });
     }
 
+    const bcrypt = await import("bcryptjs");
     const isValid = await bcrypt.compare(password, user.password_hash);
 
     if (!isValid) {
