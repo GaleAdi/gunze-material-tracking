@@ -93,10 +93,6 @@ function formatJam(dateStr: string): string {
   return new Date(dateStr).toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
 }
 
-function formatTanggal(dateStr: string): string {
-  return new Date(dateStr).toLocaleDateString("id-ID", { day: "2-digit", month: "short", year: "numeric" });
-}
-
 /* ─── Confirm Modal ──────────────────────────────────────── */
 function ConfirmModal({
   barcode,
