@@ -2,7 +2,6 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Industrial dark tokens (used by /scan) */
 :root {
   --gunze-navy: #1a3a5c;
   --gunze-navy-dark: #0f2840;
@@ -11,23 +10,6 @@
   --gunze-bg: #f4f5f7;
   --gunze-surface: #ffffff;
   --gunze-border: #e2e5ea;
-}
-
-/* Scan page — dark industrial */
-:root[data-scan] {
-  --scan-bg: #131c2e;
-  --scan-surface: #1a2540;
-  --scan-surface-alt: #243150;
-  --scan-border: #2e3f68;
-  --scan-text: #dce5f0;
-  --scan-text-muted: #8da4c8;
-  --scan-text-dim: #5b73a8;
-  --scan-navy: #1a3a5c;
-  --scan-accent: #f59e0b;
-  --scan-accent-glow: #fbbf24;
-  --scan-success: #22c55e;
-  --scan-error: #ef4444;
-  --scan-blue: #3b82f6;
 }
 
 @layer base {
