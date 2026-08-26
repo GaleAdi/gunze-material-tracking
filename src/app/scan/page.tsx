@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useRef, useEffect, FormEvent, useCallback } from "react";
+import { useRouter } from "next/navigation";
 
 /* ─── Types ──────────────────────────────────────────────── */
 interface RecentScan {
@@ -164,6 +165,7 @@ function ConfirmModal({
 
 /* ─── Main Component ─────────────────────────────────────── */
 export default function ScanPage() {
+  const router = useRouter();
   const [divisi, setDivisi] = useState<string>("TWISTING");
   const [barcode, setBarcode] = useState("");
   const [status, setStatus] = useState<string>("MASUK");
@@ -178,6 +180,16 @@ export default function ScanPage() {
   const [catatanExpanded, setCatatanExpanded] = useState(false);
   const [showModal, setShowModal] = useState(false);
   const barcodeRef = useRef<HTMLInputElement>(null);
+
+  // Session check — redirect to login if not authenticated
+  useEffect(() => {
+    fetch("/api/scan/me")
+      .then((res) => {
+        if (res.ok) return;
+        router.replace("/scan/login");
+      })
+      .catch(() => router.replace("/scan/login"));
+  }, [router]);
 
   // Auto-focus barcode on mount
   useEffect(() => {
@@ -284,6 +296,13 @@ export default function ScanPage() {
     }
   }
 
+  async function handleLogout() {
+    try {
+      await fetch("/api/scan/logout", { method: "POST" });
+    } catch {}
+    router.replace("/scan/login");
+  }
+
   return (
     <div className="min-h-screen bg-[#f4f5f7]">
       {/* Header */}
@@ -304,6 +323,13 @@ export default function ScanPage() {
           <div className="bg-[#e8a020] text-white text-xs font-bold px-2.5 py-1 rounded-full">
             {String(recent.length).padStart(3, "0")}
           </div>
+          {/* Logout button */}
+          <button
+            onClick={handleLogout}
+            className="text-white/60 hover:text-white text-xs font-medium px-3 py-1.5 rounded border border-white/20 hover:border-white/40 transition-colors"
+          >
+            Logout
+          </button>
         </div>
       </header>
 
