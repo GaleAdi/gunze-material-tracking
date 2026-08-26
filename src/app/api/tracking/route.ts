@@ -18,6 +18,14 @@ export async function POST(request: NextRequest) {
     const body = await request.json();
     const { barcode, divisi, status, catatan } = body;
 
+    // Verify divisi matches session — prevent cross-divisi abuse
+    if (session.scan.divisi !== divisi) {
+      return NextResponse.json(
+        { error: "Divisi tidak sesuai dengan sesi login. Silakan logout dan login ulang." },
+        { status: 403 }
+      );
+    }
+
     // Validation: barcode
     if (!barcode || typeof barcode !== "string") {
       return NextResponse.json({ error: "Barcode wajib diisi." }, { status: 400 });

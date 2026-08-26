@@ -166,6 +166,7 @@ function ConfirmModal({
 /* ─── Main Component ─────────────────────────────────────── */
 export default function ScanPage() {
   const router = useRouter();
+  const [loggedInDivisi, setLoggedInDivisi] = useState<string>("");
   const [divisi, setDivisi] = useState<string>("TWISTING");
   const [barcode, setBarcode] = useState("");
   const [status, setStatus] = useState<string>("MASUK");
@@ -181,12 +182,19 @@ export default function ScanPage() {
   const [showModal, setShowModal] = useState(false);
   const barcodeRef = useRef<HTMLInputElement>(null);
 
-  // Session check — redirect to login if not authenticated
+  // Session check — redirect to login if not authenticated, set divisi from session
   useEffect(() => {
     fetch("/api/scan/me")
       .then((res) => {
-        if (res.ok) return;
+        if (res.ok) return res.json();
         router.replace("/scan/login");
+        return null;
+      })
+      .then((data) => {
+        if (data) {
+          setLoggedInDivisi(data.divisi);
+          setDivisi(data.divisi);
+        }
       })
       .catch(() => router.replace("/scan/login"));
   }, [router]);
@@ -318,6 +326,11 @@ export default function ScanPage() {
               </svg>
             </div>
             <h1 className="text-white font-bold text-base">Scan Material</h1>
+            {loggedInDivisi && (
+              <span className="bg-white/10 text-white/80 text-xs font-bold px-2.5 py-1 rounded-full border border-white/20">
+                {DIVISI_OPTIONS.find(d => d.value === loggedInDivisi)?.label ?? loggedInDivisi}
+              </span>
+            )}
           </div>
           {/* Counter badge */}
           <div className="bg-[#e8a020] text-white text-xs font-bold px-2.5 py-1 rounded-full">
@@ -336,21 +349,13 @@ export default function ScanPage() {
       {/* Page body */}
       <div className="max-w-2xl mx-auto px-4 py-6 space-y-4">
 
-        {/* Divisi Tabs */}
-        <div className="flex gap-2 overflow-x-auto pb-1">
-          {DIVISI_OPTIONS.map((opt) => (
-            <button
-              key={opt.value}
-              onClick={() => setDivisi(opt.value)}
-              className={`px-4 py-2 rounded-lg text-sm font-semibold whitespace-nowrap flex-shrink-0 transition-colors
-                ${divisi === opt.value
-                  ? "bg-[#1a3a5c] text-white"
-                  : "bg-white text-[#1a3a5c] border border-[#e2e5ea] hover:bg-gray-50"
-                }`}
-            >
-              {opt.label}
-            </button>
-          ))}
+        {/* Divisi — locked to session divisi */}
+        <div className="flex items-center gap-2">
+          <span className="text-xs font-semibold text-gray-500 uppercase tracking-wide">Divisi:</span>
+          <span className="bg-[#1a3a5c] text-white text-xs font-bold px-3 py-1.5 rounded-full">
+            {DIVISI_OPTIONS.find(d => d.value === divisi)?.label ?? divisi}
+          </span>
+          <span className="text-xs text-gray-400">— terkunci sesuai PIN login</span>
         </div>
 
         {/* Form Card */}
