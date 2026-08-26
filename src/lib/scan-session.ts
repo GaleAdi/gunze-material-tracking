@@ -17,3 +17,10 @@ export const VALID_DIVISI = ["TWISTING", "DYEING", "WINDING", "INSPEKSI", "GUDAN
 export function getPinEnv(divisi: string): string | undefined {
   return process.env[`PIN_${divisi}`];
 }
+
+/**
+ * Local type alias so callers can type-annotate the session without
+ * importing the module-augmented iron-session internals directly.
+ * Usage: const session = await getIronSession<ScanSessionData>(...)
+ */
+export type { ScanSessionData };
