@@ -1,9 +1,20 @@
 import { NextRequest, NextResponse } from "next/server";
+import { getIronSession } from "iron-session";
 import { prisma } from "@/lib/prisma";
 import { VALID_STATUS, isBlockedStatus, validateDivisiSequence } from "@/lib/tracking";
+import { scanSessionOptions } from "@/lib/scan-session";
 
 export async function POST(request: NextRequest) {
   try {
+    // Verify scan session
+    const session = await getIronSession(request, new Response(), scanSessionOptions);
+    if (!session.scan?.isLoggedIn) {
+      return NextResponse.json(
+        { error: "Unauthorized. Silakan login terlebih dahulu." },
+        { status: 401 }
+      );
+    }
+
     const body = await request.json();
     const { barcode, divisi, status, catatan } = body;
 
